@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { promisify } from 'node:util';
+import { chromium } from 'playwright';
 
 // Run the actual production module inside the Drive iframe permissions. The
 // test host grants picker, share, download and confirm actions in memory.
@@ -68,38 +66,46 @@ async function exercise(source) {
 }
 
 const source = await readFile(new URL('../dist-atomic/sharesome-0.2.0.js', import.meta.url), 'utf8');
-const inner = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src blob: 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:">
-<div id="app"></div><script>
-  addEventListener('message', async ({ data }) => {
-    try { await (${exercise})(data); parent.postMessage('passed', '*'); }
-    catch (error) { parent.postMessage(error.stack, '*'); }
-  }, { once: true });
+const nonce = 'sharesome-smoke';
+const csp = `default-src 'none'; script-src 'nonce-${nonce}' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data:; font-src data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'`;
+const moduleSource = JSON.stringify(source).replaceAll('<', '\\u003c');
+const frame = `<!doctype html>
+<meta http-equiv="Content-Security-Policy" content="${csp}">
+<div id="app"></div>
+<script type="application/json" id="module-source">${moduleSource}</script>
+<script type="module" nonce="${nonce}">
+  try {
+    await (${exercise})(JSON.parse(document.querySelector('#module-source').textContent));
+    parent.postMessage({ result: 'passed' }, '*');
+  } catch (error) {
+    parent.postMessage({ result: error?.stack || String(error) }, '*');
+  }
 </script>`;
-const srcdoc = JSON.stringify(inner).replaceAll('<', '\\u003c');
-const server = createServer((request, response) => {
-  if (request.url === '/bundle') return response.end(source);
-  response.setHeader('content-type', 'text/html');
-  response.end(`<html><body data-result="pending"><script>
-    const frame = document.createElement('iframe');
-    frame.setAttribute('sandbox', 'allow-scripts allow-modals');
-    addEventListener('message', ({ source, data }) => {
-      if (source !== frame.contentWindow) return;
-      document.body.dataset.result = data === 'passed' ? 'passed' : 'failed';
-      document.body.append(document.createTextNode(data));
-    });
-    frame.onload = async () => frame.contentWindow.postMessage(await fetch('/bundle').then(r => r.text()), '*');
-    frame.srcdoc = ${srcdoc};
-    document.body.append(frame);
-  </script></body></html>`);
-});
-await new Promise((resolve, reject) => server.listen(0, '127.0.0.1', resolve).once('error', reject));
+
+const browser = await chromium.launch({ channel: 'chrome' });
 try {
-  const { stdout } = await promisify(execFile)(process.env.CHROME_BIN || 'google-chrome', [
-    '--headless', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
-    '--virtual-time-budget=12000', '--dump-dom', `http://127.0.0.1:${server.address().port}/`,
-  ], { timeout: 30000 });
-  assert.match(stdout, /data-result="passed"/, stdout);
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await page.setContent(`<!doctype html><iframe sandbox="allow-scripts allow-modals"></iframe><output></output>
+    <script>
+      const frame = document.querySelector('iframe');
+      addEventListener('message', ({ source, data }) => {
+        if (source !== frame.contentWindow || typeof data?.result !== 'string') return;
+        document.querySelector('output').textContent = data.result;
+      });
+    </script>`);
+  await page.locator('iframe').evaluate((iframe, markup) => { iframe.srcdoc = markup; }, frame);
+  try {
+    await page.waitForFunction(() => document.querySelector('output').textContent, null, { timeout: 10_000 });
+  } catch (error) {
+    throw new Error(`The Sharesome iframe did not report a result. ${errors.join(' ')}`, { cause: error });
+  }
+  assert.equal(await page.locator('output').textContent(), 'passed');
   console.log('Sharesome passed the Atomic iframe smoke test.');
 } finally {
-  server.close();
+  await browser.close();
 }
