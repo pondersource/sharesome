@@ -6,7 +6,7 @@ import { action } from '@ember/object';
 
 export default class HistoryController extends Controller {
   queryInput = '';
-  sortProperties = Object.freeze(['name:desc']);
+  sortProperties = Object.freeze(['date:desc', 'name:desc']);
 
   @sort('filteredModel', 'sortProperties') sortedModel;
 

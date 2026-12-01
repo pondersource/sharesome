@@ -1,5 +1,7 @@
 <FileDropzone @hasFileToUpload={{this.hasFileToUpload}}
-              @readInputFile={{this.readInputFile}} />
+              @readInputFile={{this.readInputFile}}
+              @useHostPicker={{this.useHostPicker}}
+              @pickHostFile={{this.pickHostFile}} />
 
 {{#if this.hasFileToUpload}}
   {{#if this.isUploading}}
@@ -14,7 +16,7 @@
   {{else}}
     <section class="content upload-preview">
       <div class="upload-preview">
-        {{#if this.fileIsImage}}
+        {{#if this.showImagePreview}}
           <div id="file-preview" class="image">
             <img id="preview-image" src="{{this.file.base64}}" alt="preview">
           </div>

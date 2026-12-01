@@ -1,4 +1,4 @@
-{{#if this.thumbnailUrl}}
+{{#if this.hasPreview}}
   <div class="image" data-src="{{this.thumbnailUrl}}"></div>
 {{else}}
   <div class="image generic-file">
@@ -7,9 +7,17 @@
 {{/if}}
 
 <div class="overlay {{if this.overlayIsVisible "visible"}}">
-  <a class="share" {{on "click" this.share}} role="button"><i class="icon-export"></i></a>
-  <a class="zoom" {{on "click" this.zoom}} role="button"><i class="icon-eye"></i></a>
-  <a class="go-to-url" href="{{this.url}}" target="_blank" rel="noopener"><i class="icon-download"></i></a>
+  {{#if this.remotestorage.atomic}}
+    {{#if this.item.fileAvailable}}
+      <a class="share" {{on "click" this.share}} role="button"><i class="icon-export"></i></a>
+      <a class="zoom" {{on "click" this.zoom}} role="button"><i class="icon-eye"></i></a>
+      <a class="go-to-url" {{on "click" this.open}} role="button"><i class="icon-download"></i></a>
+    {{/if}}
+  {{else}}
+    <a class="share" {{on "click" this.share}} role="button"><i class="icon-export"></i></a>
+    <a class="zoom" {{on "click" this.zoom}} role="button"><i class="icon-eye"></i></a>
+    <a class="go-to-url" href="{{this.url}}" target="_blank" rel="noopener"><i class="icon-download"></i></a>
+  {{/if}}
   <a class="delete" {{on "click" this.remove}} role="button"><i class="icon-trash"></i></a>
 </div>
 

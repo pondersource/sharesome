@@ -7,7 +7,7 @@ export default Route.extend({
   storage: service('remotestorage'),
 
   beforeModel () {
-    this.get('storage.rs').on('error', (error) => {
+    this.get('storage.rs')?.on('error', (error) => {
       console.debug('rs.on error', error);
       if (error.name === 'Unauthorized') {
         this.handleUnauthorized();

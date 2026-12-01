@@ -34,7 +34,7 @@ export default Route.extend({
   init () {
     this._super(...arguments);
 
-    this.get('storage.rs').on('disconnected', () => {
+    this.get('storage.rs')?.on('disconnected', () => {
       this.router.transitionTo('connect');
     });
   }

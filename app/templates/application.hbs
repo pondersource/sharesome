@@ -11,4 +11,6 @@
 <main>
   {{outlet}}
 </main>
-<div id="rs-widget-container"></div>
+{{#unless this.atomic}}
+  <div id="rs-widget-container"></div>
+{{/unless}}

@@ -7,6 +7,14 @@ export function initialize() {
   } catch (e) {
     // Ignore double registration errors
   }
+  if (import.meta.env.VITE_SHARESOME_ATOMIC) {
+    const ok = vex.dialog.buttons.YES;
+    ok.type = 'button';
+    ok.click = function() {
+      this.value = true;
+      this.close();
+    };
+  }
   vex.defaultOptions.className = 'vex-theme-flat-attack';
   window.vex = vex;
 }
