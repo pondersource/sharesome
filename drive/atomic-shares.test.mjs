@@ -58,7 +58,7 @@ test('loads the whole Atomic history and keeps entries whose files are unavailab
   assert.equal(items[0].fileAvailable, false);
   assert.equal(items[0].name, 'Previous file name');
   assert.equal(items.at(-1).name, 'file.png');
-  assert.equal(items.at(-1).url, direct);
+  assert.equal(items.at(-1).url, subject);
 });
 
 test('retry after a history write error shares the file already uploaded', async () => {
@@ -84,7 +84,7 @@ test('retry after a history write error shares the file already uploaded', async
   const shares = atomicShares(store);
   const input = { inputFile: 'upload' };
   await assert.rejects(shares.save(input), /Try again/);
-  assert.equal(await shares.save(input), direct);
+  assert.equal(await shares.save(input), subject);
   assert.deepEqual(calls, ['upload', subject]);
 });
 
@@ -107,8 +107,11 @@ test('removing a legacy entry preserves the original File resource', async () =>
   assert.deepEqual(destroyed, ['row', 'file', 'added']);
 });
 
-test('exposes direct links only when the file is explicitly public', () => {
-  assert.equal(publicLink(file()), direct);
+test('generates only ACL-controlled links for explicitly public files', () => {
+  assert.equal(publicLink(file()), subject);
+  const did = 'did:ad:example';
+  assert.equal(publicLink(resource(did, { read: [publicAgent], downloadURL: direct })),
+    'https://example.test/app/show?subject=did%3Aad%3Aexample');
   assert.equal(publicLink(resource(subject, { downloadURL: direct })), null);
-  assert.equal(publicLink(resource(subject, { read: [publicAgent], downloadURL: 'javascript:alert(1)' })), null);
+  assert.equal(publicLink(resource(did, { read: [publicAgent], downloadURL: 'javascript:alert(1)' })), null);
 });

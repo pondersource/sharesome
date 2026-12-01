@@ -9,11 +9,14 @@ export function publicLink(file) {
   if (!file.get(core + 'read')?.includes(publicAgent)) return null;
 
   try {
-    const direct = new URL(file.get(core + 'downloadURL'));
-    if (!['http:', 'https:'].includes(direct.protocol) || direct.username || direct.password) {
-      return null;
-    }
-    return direct.href;
+    const hasHttpSubject = /^https?:\/\//.test(file.subject);
+    const url = new URL(hasHttpSubject ? file.subject : file.get(core + 'downloadURL'));
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
+    if (hasHttpSubject) return url.href;
+
+    // The content-addressed download URL serves raw bytes before the File
+    // resource's ACL. Share the resource link so removing public read takes effect.
+    return new URL('/app/show?' + new URLSearchParams({ subject: file.subject }), url.origin).href;
   } catch {
     return null;
   }

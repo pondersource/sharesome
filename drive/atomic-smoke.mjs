@@ -20,10 +20,9 @@ async function exercise(source) {
   const table = 'https://example.test/drive/sharesome/data';
   const rowClass = table + '/row';
   const subject = 'https://example.test/drive/file';
-  const direct = 'https://example.test/download/example.txt';
   const rows = new Map();
   const props = {
-    filename: 'example.txt', filesize: 8, mimetype: 'text/plain', downloadURL: direct,
+    filename: 'example.txt', filesize: 8, mimetype: 'text/plain', downloadURL: 'https://example.test/download/example.txt',
     isA: ['https://atomicdata.dev/classes/File'],
   };
   let buttonAction;
@@ -55,13 +54,13 @@ async function exercise(source) {
   (await find('.native-picker')).click();
   assert((await find('.meta-data .name')).textContent === 'example.txt', 'Missing file preview.');
   (await find('button.upload')).click();
-  assert((await find('.vex-content input')).value === direct, 'Missing the direct URL.');
+  assert((await find('.vex-content input')).value === subject, 'Missing the direct URL.');
   (await find('.vex-dialog-button-primary')).click();
   assert(!document.querySelector('.vex-content') || document.querySelector('.vex-closing'), 'Direct URL dialog did not close.');
   (await find('#history a')).click();
   assert((await find('.generic-file .meta')).textContent === 'example.txt', 'Missing history entry.');
   (await find('.go-to-url')).click();
-  assert(buttonAction === direct, 'Download did not use the host.');
+  assert(buttonAction === subject, 'Download did not use the host.');
   (await find('.delete')).click();
   await find('.no-items');
   assert(rows.size === 0, 'Removing a history entry left a row behind.');
