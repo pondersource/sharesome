@@ -11,16 +11,13 @@ export async function view({ root, store }) {
   const app = Application.create({ autoboot: false, rootElement: root });
   app.register('service:atomic-store', store, { instantiate: false });
 
-  const instance = app.buildInstance();
   function dispose() {
-    instance.destroy();
     app.destroy();
     style.remove();
   }
 
   try {
-    await instance.boot();
-    await instance.visit('/');
+    await app.visit('/');
     return dispose;
   } catch (error) {
     dispose();
