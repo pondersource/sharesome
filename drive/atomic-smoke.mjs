@@ -82,7 +82,7 @@ const frame = `<!doctype html>
   }
 </script>`;
 
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   const errors = [];
@@ -90,15 +90,18 @@ try {
   page.on('console', message => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  await page.setContent(`<!doctype html><iframe sandbox="allow-scripts allow-modals"></iframe><output></output>
-    <script>
-      const frame = document.querySelector('iframe');
+  const hostURL = 'http://127.0.0.1/sharesome-atomic-smoke';
+  const srcdoc = frame.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+  await page.route(hostURL, route => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: `<!doctype html><body><output></output><script>
       addEventListener('message', ({ source, data }) => {
-        if (source !== frame.contentWindow || typeof data?.result !== 'string') return;
+        if (source !== document.querySelector('iframe')?.contentWindow || typeof data?.result !== 'string') return;
         document.querySelector('output').textContent = data.result;
       });
-    </script>`);
-  await page.locator('iframe').evaluate((iframe, markup) => { iframe.srcdoc = markup; }, frame);
+    </script><iframe sandbox="allow-scripts allow-modals" srcdoc="${srcdoc}"></iframe></body>`,
+  }));
+  await page.goto(hostURL, { waitUntil: 'domcontentloaded' });
   try {
     await page.waitForFunction(() => document.querySelector('output').textContent, null, { timeout: 10_000 });
   } catch (error) {

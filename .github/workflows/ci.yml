@@ -21,4 +21,5 @@ jobs:
       - run: npm run test:atomic
       - run: npm run build:atomic
       - run: npm install --no-save --ignore-scripts playwright@1.61.1
+      - run: npx playwright install chromium --only-shell
       - run: node drive/atomic-smoke.mjs
