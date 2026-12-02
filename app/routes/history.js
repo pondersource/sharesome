@@ -20,6 +20,11 @@ export default Route.extend({
   },
 
   async model() {
+    if (this.remotestorage.atomic) {
+      const shares = await this.remotestorage.shares.list();
+      return A(shares.map(item => EmberObject.create({ ...item, isDeleting: false })));
+    }
+
     const listing = await this.rs.shares.list();
     const shares = await Promise.all(Object.keys(listing).map(async (filename) => {
       const [url, thumbnailUrl] = await Promise.all([

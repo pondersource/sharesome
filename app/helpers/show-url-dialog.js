@@ -2,15 +2,19 @@ import { helper } from '@ember/component/helper';
 import { run } from '@ember/runloop';
 import { copyToClipboard } from 'sharesome/helpers/copy-to-clipboard';
 
+const copyIcon = import.meta.env.VITE_SHARESOME_COPY_ICON || '/assets/images/copy.svg';
+const checkIcon = import.meta.env.VITE_SHARESOME_CHECK_ICON || '/assets/images/checkmark.svg';
+
 export function showUrlDialog(url) {
-  window.vex.dialog.alert({
+  const dialog = window.vex.dialog.alert({
     unsafeMessage: `Direct URL:
-     <p><input type="text" value="${url}"></p>
-     <p class="actions"><button class="icon copy-url" title="copy to clipboard"><img src="/assets/images/copy.svg" alt="copy"></button></p>`
+     <p><input type="text" readonly></p>
+     <p class="actions"><button class="icon copy-url" title="copy to clipboard"><img src="${copyIcon}" alt="copy"></button></p>`
   });
 
   const input = document.querySelector('.vex-content input');
   if (input) {
+    input.value = url;
     input.select();
   }
 
@@ -20,13 +24,13 @@ export function showUrlDialog(url) {
       run(() => {
         e.preventDefault();
         const value = input ? input.value : '';
-        copyToClipboard(value);
+        if (!copyToClipboard(value)) return;
         const img = copyButton.querySelector('img');
         if (img) {
-          img.setAttribute('src', '/assets/images/checkmark.svg');
+          img.setAttribute('src', checkIcon);
         }
         setTimeout(() => {
-          window.vex.closeAll();
+          dialog.close();
         }, 1000);
       });
     });

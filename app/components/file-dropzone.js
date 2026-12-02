@@ -25,7 +25,7 @@ export default Component.extend({
 
     if (e.stopPropagation) { e.stopPropagation(); }
 
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    if (!this.useHostPicker && e.dataTransfer.files && e.dataTransfer.files[0]) {
       this.readInputFile(e.dataTransfer.files[0]);
     }
   }

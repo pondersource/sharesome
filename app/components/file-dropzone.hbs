@@ -4,6 +4,10 @@
     <span class="taptoupload">Tap anywhere and select a file</span>
   </p>
 </div>
-<label class="file-picker">
-  <FileInput @readInputFile={{@readInputFile}} />
-</label>
+{{#if @useHostPicker}}
+  <button type="button" class="native-picker" {{on "click" @pickHostFile}}>Choose or upload a file</button>
+{{else}}
+  <label class="file-picker">
+    <FileInput @readInputFile={{@readInputFile}} />
+  </label>
+{{/if}}

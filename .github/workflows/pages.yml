@@ -24,11 +24,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npm run build:atomic
       - name: Prepare custom domain and client routes
         run: |
           printf '%s\n' 'sharesome.pondersource.com' > release/CNAME
           cp release/index.html release/404.html
           cp -R atomic release/
+          cp dist-atomic/sharesome-0.2.0.js release/atomic/
+          printf '%s\n' "https://github.com/pondersource/sharesome/tree/${GITHUB_SHA}" > release/atomic/sharesome-0.2.0-source.txt
           touch release/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
