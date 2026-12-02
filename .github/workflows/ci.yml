@@ -23,3 +23,15 @@ jobs:
       - run: npm install --no-save --ignore-scripts playwright@1.61.1
       - run: npx playwright install chromium --only-shell
       - run: node drive/atomic-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sharesome-atomic-view
+          path: dist-atomic/sharesome-0.2.0.js
+          if-no-files-found: error
+  real-atomic-host:
+    needs: test
+    uses: pondersource/unhosted-app-test-suite/.github/workflows/atomic.yml@588cdc57fb431d5add91e5f2ba7cfb447f5467d3
+    with:
+      artifact: sharesome-atomic-view
+      bundle: sharesome-0.2.0.js
+      spec: acceptance/atomic-real-host.spec.ts
