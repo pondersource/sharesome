@@ -9,6 +9,8 @@ const stub = fileURLToPath(new URL('./acceptance/rs-stub/index.mjs', import.meta
 
 export default defineConfig(({ mode }) => {
   return {
+    // The tests run a server with and one without the stand-in, which must not share prepared files.
+    cacheDir: process.env.RS_STUB ? 'node_modules/.vite-rs-stub' : undefined,
     resolve: {
       alias: process.env.RS_STUB ? [{ find: /^remotestoragejs$/, replacement: stub }] : [],
     },
