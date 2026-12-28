@@ -45,8 +45,7 @@ test('the history lists pictures, finds them and removes them', async ({ page, s
   await expect.poll(() => storage.paths('/public/shares/')).toEqual(['/public/shares/250101-1200-notes.txt']);
 });
 
-// The search keeps its own list, so the removed file stays there until the search changes.
-test.fixme('a file removed from the search results goes away', async ({ page, storage }) => {
+test('a file removed from the search results goes away', async ({ page, storage }) => {
   await storage.write('/public/shares/250101-1200-notes.txt', 'Notes');
   await page.goto('/');
   await page.locator('a[href*=history]').first().click();
