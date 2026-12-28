@@ -9,12 +9,12 @@ test('a file reaches the storage and is in the history on a fresh browser', asyn
     await page.goto('/');
     await page.locator('.rs-box-initial').click();
     await connect(page, account);
-    await expect(page.locator('input[type=file]').first()).toBeAttached();
+    await expect(page.locator('main input[type=file]')).toBeAttached();
     return page;
   };
 
   const page = await open();
-  await page.locator('input[type=file]').first().setInputFiles({ name: 'hello.txt', mimeType: 'text/plain', buffer: Buffer.from('Hello') });
+  await page.locator('main input[type=file]').setInputFiles({ name: 'hello.txt', mimeType: 'text/plain', buffer: Buffer.from('Hello') });
   await page.getByRole('button', { name: 'Upload', exact: true }).click();
   await expect(page.locator('.vex')).toBeVisible();
 

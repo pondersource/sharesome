@@ -5,8 +5,9 @@ const test = base.extend(fixtures);
 
 const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
+// The storage widget has a file input of its own, outside of main.
 async function upload(page, name, mimeType, buffer) {
-  await page.locator('input[type=file]').first().setInputFiles({ name, mimeType, buffer });
+  await page.locator('main input[type=file]').setInputFiles({ name, mimeType, buffer });
   await expect(page.locator('.upload-preview .name')).toHaveText(name);
   await page.getByRole('button', { name: 'Upload', exact: true }).click();
 }
