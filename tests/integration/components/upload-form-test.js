@@ -18,24 +18,27 @@ module('Integration | Component | upload-form', function(hooks) {
     window.vex = this.vex;
   });
 
-  test('says that Atomic has no public links instead of trying to upload', async function(assert) {
-    const { messages, uploads } = this;
-    this.owner.register('service:remotestorage', class extends Service {
-      rs = {
-        backend: 'atomic',
-        shares: { storeFile: async (type, name) => { uploads.push(name); } }
-      };
-    });
+  for (const [backend, name] of [['atomic', 'Atomic'], ['lws', 'Linked Web Storage (LWS)']]) {
+    test(`says that ${name} has no public links instead of trying to upload`, async function(assert) {
+      const { messages, uploads } = this;
+      this.owner.register('service:remotestorage', class extends Service {
+        rs = {
+          backend,
+          shares: { storeFile: async (type, name) => { uploads.push(name); } }
+        };
+      });
 
-    await render(hbs`<UploadForm />`);
-    await triggerEvent('input[type=file]', 'change', {
-      files: [new File(['hello'], 'note.txt', { type: 'text/plain' })]
-    });
-    await click('button.upload');
+      await render(hbs`<UploadForm />`);
+      await triggerEvent('input[type=file]', 'change', {
+        files: [new File(['hello'], 'note.txt', { type: 'text/plain' })]
+      });
+      await click('button.upload');
 
-    assert.deepEqual(uploads, []);
-    assert.strictEqual(messages.length, 1);
-    assert.ok(messages[0].includes('was not uploaded'));
-    assert.ok(this.element.querySelector('button.upload'), 'the chosen file is kept');
-  });
+      assert.deepEqual(uploads, []);
+      assert.strictEqual(messages.length, 1);
+      assert.ok(messages[0].includes(`files from ${name} yet`));
+      assert.ok(messages[0].includes('was not uploaded'));
+      assert.ok(this.element.querySelector('button.upload'), 'the chosen file is kept');
+    });
+  }
 });

@@ -14,7 +14,8 @@ requests. The choice survives the iframe handoff and the guest-export flow.
 
 Atomic connects with an app key. The Pages workflow builds the pinned Atomic
 SDK into `/atomic-sdk/`. rs.js refuses files under `/public/` on Atomic, so
-Sharesome cannot share files from there yet.
+Sharesome cannot share files from there yet. Linked Web Storage has no public
+links in rs.js either, so Sharesome does not upload there.
 
 Archives include source and artifact provenance. Existing document formats,
 licenses, scope modules and durable recovery are retained. Real wallet/broker,

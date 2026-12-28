@@ -6,6 +6,13 @@ import EmberObject from '@ember/object';
 import { showUrlDialog } from 'sharesome/helpers/show-url-dialog';
 import { isPresent } from '@ember/utils';
 
+// rs.js refuses public files on Atomic. On Linked Web Storage it stores them,
+// but only the owner can open the link.
+const NO_PUBLIC_LINKS = {
+  atomic: 'Atomic',
+  lws: 'Linked Web Storage (LWS)'
+};
+
 export default class UploadFormComponent extends Component {
   @service remotestorage;
 
@@ -70,9 +77,9 @@ export default class UploadFormComponent extends Component {
 
   @action
   submitFileUpload() {
-    // The Atomic adapter in rs.js refuses public files and has no public links
-    if (this.rs.backend === 'atomic') {
-      window.vex.dialog.alert({ unsafeMessage: 'Sharesome cannot share files from Atomic yet, because this connection has no public links.<br />Your file was not uploaded.' });
+    const storageName = NO_PUBLIC_LINKS[this.rs.backend];
+    if (storageName) {
+      window.vex.dialog.alert({ unsafeMessage: `Sharesome cannot share files from ${storageName} yet, because this connection has no public links.<br />Your file was not uploaded.` });
       return;
     }
 
