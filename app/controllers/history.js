@@ -60,5 +60,7 @@ export default class HistoryController extends Controller {
   @action
   removeItem(item) {
     this.model.removeObject(item);
+    // While searching, the list shows a filtered copy.
+    this.queryChanged();
   }
 }

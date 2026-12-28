@@ -2,9 +2,16 @@ import { defineConfig } from 'vite';
 import { extensions, classicEmberSupport, ember } from '@embroider/vite';
 import { babel } from '@rollup/plugin-babel';
 import { VitePWA } from 'vite-plugin-pwa';
+import { fileURLToPath } from 'node:url';
+
+// The browser tests replace rs.js, see acceptance/rs-stub/README.md.
+const stub = fileURLToPath(new URL('./acceptance/rs-stub/index.mjs', import.meta.url));
 
 export default defineConfig(({ mode }) => {
   return {
+    resolve: {
+      alias: process.env.RS_STUB ? [{ find: /^remotestoragejs$/, replacement: stub }] : [],
+    },
     build: {
       outDir: mode === 'production' ? 'release' : 'dist',
     },
