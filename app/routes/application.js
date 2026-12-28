@@ -17,6 +17,13 @@ export default Route.extend({
         alert('An unknown error occured. Please check the browser console for details.');
       }
     });
+
+    // Atomic connects without reloading the page
+    this.get('storage.rs').on('connected', () => {
+      if (this.router.currentRouteName === 'connect') {
+        this.router.transitionTo('index');
+      }
+    });
   },
 
   // We need to handle this here, so we can transitionTo

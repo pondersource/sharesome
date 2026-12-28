@@ -24,6 +24,29 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - uses: actions/checkout@v4
+        with:
+          repository: pondersource/remotestorage.js
+          ref: 607acc5a474c28e08ca3836de71d20c9bdff7ca1
+          path: atomic-storage-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ontola/atomic-server
+          ref: fb640fb54657ef826db8ec7ca55e24587faab1da
+          path: atomic-sdk-source
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: atomic-sdk-source/browser/package.json
+
+      - run: pnpm install --frozen-lockfile && pnpm --filter @tomic/utils build
+        working-directory: atomic-sdk-source/browser
+
+      - run: node atomic-storage-source/scripts/build-atomic-sdk.mjs atomic-sdk-source release/atomic-sdk
+
       - name: Prepare custom domain and client routes
         run: |
           printf '%s\n' 'sharesome.pondersource.com' > release/CNAME
