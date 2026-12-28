@@ -11,7 +11,8 @@ const app = (port, env) => ({
 
 module.exports = defineConfig({
   testDir: '.',
-  timeout: 60_000,
+  // The first page waits while Vite prepares the app.
+  timeout: 120_000,
   forbidOnly: !!process.env.CI,
   use: { locale: 'en-US', serviceWorkers: 'block' },
   projects: [
