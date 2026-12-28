@@ -7,6 +7,13 @@ import { configureProviderRedirects } from '../utils/provider-redirects';
 import Widget from 'remotestorage-widget';
 import Shares from 'remotestorage-module-shares';
 
+// The Atomic SDK is built into /atomic-sdk/ when the site is deployed, so it
+// is loaded by address and only when someone uses Atomic.
+RemoteStorage.Atomic.loadSDK = () => {
+  const sdk = new URL('/atomic-sdk/index.mjs', window.location.origin).href;
+  return import(/* @vite-ignore */ sdk);
+};
+
 export default Service.extend({
 
   rs: null, // remoteStorage instance

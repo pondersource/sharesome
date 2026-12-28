@@ -70,6 +70,12 @@ export default class UploadFormComponent extends Component {
 
   @action
   submitFileUpload() {
+    // The Atomic adapter in rs.js refuses public files and has no public links
+    if (this.rs.backend === 'atomic') {
+      window.vex.dialog.alert({ unsafeMessage: 'Sharesome cannot share files from Atomic yet, because this connection has no public links.<br />Your file was not uploaded.' });
+      return;
+    }
+
     let file = this.file;
     this.isUploading = true;
 
